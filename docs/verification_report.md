@@ -30,6 +30,8 @@
 
 显式端口现象在单开 B 站模块时也能复现。这里保留原模块及其导入链接。测试覆盖指定接口和模拟数据，无法保证不同客户端版本的所有广告位都遵循相同协议。
 
+**发布后复核**：从公开 `main` 链接下载两个模块及 B 站模块所引用的固定脚本，并从全新克隆的仓库重跑联测，结果与存档一致。另用空缓存启动双模块，让内核自行下载 B 站脚本，状态由 `fetching` 变为 `ok`，文件 SHA-256 与固定脚本一致，再用该缓存完成上述 TLS 和 HTTP/2 验证。
+
 ## 2. 规则、放行和加载
 
 [构建报告](../reports/build_report.json) · [静态检查](../reports/static_check.json) · [内核检查](../reports/core_check.json) · [完整解析](../reports/core_readmodule.json) · [功能测试](../reports/functional_test.json)
@@ -45,6 +47,8 @@
 | [完整直连配置](../profiles/FlClash-Domain-AdBlock.yaml) | `config.validate` 无问题，`profile.inspect` 为 4,453 条规则、0 个代理，最后为 `MATCH,DIRECT`，加载后的路由顺序正确。 |
 | [YAML 规则列表](../rules/FlClash-Domain-AdBlock.yaml) | 保留自定义规则优先级：前置的 `sub.1rx.io` 例外生效，`1rx.io` 仍拒绝；后置自定义拒绝 `www3.doubleclick.net`、`api.branch.io` 也生效。移除列表后 84 个拦截样本全部到达模拟源站。 |
 | [域名文本规则集](../rules/FlClash-Domain-AdBlock.txt) | HTTP 下载一次，84,415 字节，加载 4,452 条。普通主机名为精确匹配，`+.` 前缀含本域与子域。另验证内核生成的 50,438 字节 MRS 缓存；不发布依赖特定内核的缓存文件。 |
+
+单独用 README 中的远程规则集示例验证了 GitHub 下载。空缓存启动后 `DomainAds` 从 0 条自动变为 4,452 条，下载文件与发布版本逐字节一致；手动更新和使用本地缓存重启也都加载了 4,452 条。内核[异步加载规则集](https://github.com/concord-net/concord/blob/1a5fa60285bc2a864a5cd539c55a81f13b31eba0/crates/engine/src/resources/rule_providers.rs#L570-L645)，首次下载完成前，普通配置中的这条 `RULE-SET` 可能尚未生效。通用 `.sgmodule` 直接内含所有规则。
 
 ## 3. V1 与 V2：同一批域名的离线对比
 

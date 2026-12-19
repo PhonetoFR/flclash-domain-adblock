@@ -7,6 +7,7 @@ import json
 import socket
 import tempfile
 import threading
+import time
 from http.client import HTTPConnection, RemoteDisconnected
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -202,6 +203,35 @@ def verify_profile(core: Core, home: Path, profile: Path, fragment: str, rules: 
             "match": inspected["matchRules"]}
 
 
+def loaded_provider(core: Core, fmt: str, expected: int) -> dict:
+    """引擎启动时首轮下载可能还没完成。仅允许暂时为空，错误的非零数量立即报错。"""
+    deadline = time.monotonic() + 5
+    while True:
+        installed, = core.call("provider.list", {})["providers"]
+        if (installed["name"] != "DomainAds" or installed["format"] != fmt
+                or installed["behavior"] != "domain" or installed["count"] not in (0, expected)):
+            raise RuntimeError(f"{fmt} 规则集加载结果不符：{installed}")
+        if installed["count"] == expected:
+            return installed
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"{fmt} 规则集未在 5 秒内完成本地加载：{installed}")
+        time.sleep(0.02)
+
+
+def compiled_cache(home: Path, payload: bytes) -> Path:
+    """内核在发布规则后异步写入编译缓存。只读取本次输入对应的最终文件。"""
+    pattern = builder.digest(payload) + "-*.mrs"
+    deadline = time.monotonic() + 5
+    while True:
+        matches = list((home / "rule-set-cache").glob(pattern))
+        if matches:
+            cache, = matches
+            return cache
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"找不到对应的内核缓存：{pattern}")
+        time.sleep(0.02)
+
+
 def verify_provider(core: Core, home: Path, server: ThreadingHTTPServer, path: Path,
                     rules: list[str], cases: dict[str, int]) -> dict:
     """先由内核通过本机 HTTP 下载文本，再直接读取内核生成的 MRS，分别实测。"""
@@ -226,17 +256,14 @@ def verify_provider(core: Core, home: Path, server: ThreadingHTTPServer, path: P
             source = {"type": "http", "path": str(cached), "interval": 86400,
                       "url": f"http://{LOOPBACK}:{server.server_port}/domains.txt"}
         else:
-            compiled, = (home / "rule-set-cache").glob(builder.digest(payload) + "-*.mrs")
+            compiled = compiled_cache(home, payload)
             source = {"type": "file", "path": str(compiled)}
         cfg["rule-providers"] = {"DomainAds": {"behavior": "domain", "format": fmt, **source}}
         (home / "config.yaml").write_bytes(builder.json_bytes(cfg))
         if core.call("config.apply", {})["warnings"]:
             raise RuntimeError(f"{fmt} 规则集加载警告")
         core.call("engine.start", {})
-        installed, = core.call("provider.list", {})["providers"]
-        if (installed["count"] != len(rules) or installed["format"] != fmt
-                or installed["behavior"] != "domain"):
-            raise RuntimeError(f"{fmt} 规则集未完整加载：{installed}")
+        installed = loaded_provider(core, fmt, len(rules))
         if fmt == "text" and (server.hits != ["/domains.txt"] or cached.read_bytes() != payload):
             raise RuntimeError("HTTP 规则集下载内容或请求次数异常")
         used = Path(source["path"]).read_bytes()

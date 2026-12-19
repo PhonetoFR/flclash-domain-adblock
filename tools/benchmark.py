@@ -69,8 +69,7 @@ def compile_mrs(binary: str, payload: bytes) -> bytes:
         try:
             if core.call("config.apply", {})["warnings"]:
                 raise RuntimeError("文本规则集预编译出现警告")
-            cache, = (home / "rule-set-cache").glob(builder.digest(payload) + "-*.mrs")
-            return cache.read_bytes()
+            return http.compiled_cache(home, payload).read_bytes()
         finally:
             core.close()
 
@@ -98,9 +97,7 @@ def measure(args, variant: str, server: HTTPServer, payloads: dict[str, bytes]) 
             load = (time.perf_counter_ns() - start) / 1e6
             pair.check_active(core, set(names))
             if variant in payloads:
-                installed, = core.call("provider.list", {})["providers"]
-                if installed["count"] != len(rules) or installed["format"] != variant:
-                    raise RuntimeError("规则集数量或类型错误")
+                http.loaded_provider(core, variant, len(rules))
             if http.probe(proxy, NEW_AD, server.server_port, False) != (200 if variant == "v1" else 502):
                 raise RuntimeError(f"{variant} 未命中预期的差异样本：{NEW_AD}")
             for host in NORMAL * 5:
