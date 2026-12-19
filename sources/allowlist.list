@@ -1,0 +1,26 @@
+# 一行一个主机名，同时保护其子域。只从拦截集排除，沿用原有分流。
+# B 站登录、播放、短链和静态资源
+bilibili.com
+biliapi.com
+biliapi.net
+bilivideo.com
+bilivideo.cn
+hdslb.com
+b23.tv
+
+# 模块更新、登录、支付和系统服务
+github.com
+githubusercontent.com
+accounts.google.com
+accounts.doubleclick.net
+login.microsoftonline.com
+appleid.apple.com
+pay.weixin.qq.com
+alipay.com
+
+# 分享跳转、推送、隐私选择：不按整个服务域名拦截
+api.branch.io
+api.share.mob.com
+app.adjust.world
+msg.umengcloud.com
+data-optout-service.uca.cloud.unity3d.com

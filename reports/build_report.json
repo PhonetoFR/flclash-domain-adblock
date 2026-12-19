@@ -1,0 +1,81 @@
+{
+  "source_sha256": {
+    "adguard_dns_filter_1.txt": "fb048a9d5773ffb4e395acdb40187d5bbb1e724e65f90bb447e3ff80122e85fe",
+    "pgl_yoyo_hosts.txt": "d2b0e459e28c82a4ef95e5cc4aab1c02d771ba8f4fb1285d31023c98a7312da4",
+    "adaway_hosts.txt": "ab12df220d2c20e659b66e65f8a015cb4c6eafa863d7312c605d7efefbe93d55"
+  },
+  "snapshot_sha256": "938b7ded198c32574e8b6f823dad580428abd6b8ff06858046161eae12fbe075",
+  "adguard_dns_domains": 206343,
+  "pgl_domains": 3578,
+  "adaway_domains": 6538,
+  "consensus_raw": 2464,
+  "exception_domains": 216,
+  "skipped": {
+    "adguard_dns": {
+      "invalid-hostname": 74,
+      "path-or-regex": 165,
+      "wildcard-or-unsupported": 377,
+      "not-domain-rule": 131,
+      "has-modifier": 7,
+      "unsupported-exception": 2
+    },
+    "pgl": {},
+    "adaway": {
+      "local": 2
+    }
+  },
+  "allowlist_domains_sha256": "d8ecddc09704db9fb976b904e93d84b9dc7462e0b182c994e3f4c7785da3db30",
+  "dropped": {
+    "exception": 11
+  },
+  "omitted_candidates": [
+    "api.branch.io",
+    "api.share.mob.com",
+    "app.adjust.com",
+    "app.adjust.world",
+    "app.appsflyer.com",
+    "awin1.com",
+    "data-optout-service.uca.cloud.unity3d.com",
+    "evergage.com",
+    "hb.afl.rakuten.co.jp",
+    "msg.umengcloud.com",
+    "tradedoubler.com"
+  ],
+  "narrowed_suffixes": [
+    "2o7.net",
+    "a8.net",
+    "ads.nicovideo.jp",
+    "advertising.com",
+    "analytics.edgekey.net",
+    "aniview.com",
+    "appodeal.com",
+    "bizrate.com",
+    "crazyegg.com",
+    "crwdcntrl.net",
+    "dable.io",
+    "demdex.net",
+    "dotomi.com",
+    "doubleclick.net",
+    "gemius.pl",
+    "googleadservices.com",
+    "i2i.jp",
+    "in.treasuredata.com",
+    "jdoqocy.com",
+    "metaffiliation.com",
+    "mmstat.com",
+    "openx.net",
+    "taboola.com",
+    "targetspot.com",
+    "tealiumiq.com",
+    "webgains.com"
+  ],
+  "rule_kinds": {
+    "DOMAIN": 240,
+    "DOMAIN-SUFFIX": 2427
+  },
+  "final_rules": 2667,
+  "module_file": "FlClash-Domain-AdBlock.sgmodule",
+  "module_sha256": "038cb42cecbb9a00ea267e627a028637a06da334baa5677d4aa47c92d34ab053",
+  "module_bytes": 100877,
+  "module_lines": 2678
+}

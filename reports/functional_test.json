@@ -1,0 +1,153 @@
+{
+  "module": "FlClash-Domain-AdBlock.sgmodule",
+  "module_sha256": "038cb42cecbb9a00ea267e627a028637a06da334baa5677d4aa47c92d34ab053",
+  "profile_rules_sha256": "55c55d13aa9ea180f95c32b405e20cbeca79b0c157d73dc44612f023da5a6095",
+  "core": {
+    "implementation": "concord",
+    "version": "0.1.0",
+    "build": "0.1.0"
+  },
+  "os": "linux",
+  "mitm_enabled": false,
+  "origin": "127.0.0.1",
+  "ad_domains": [
+    "1rx.io",
+    "sub.1rx.io",
+    "pagead2.googlesyndication.com",
+    "adservice.google.com",
+    "ads.youtube.com",
+    "ad.xiaomi.com",
+    "doubleclick.net",
+    "ad.doubleclick.net",
+    "googleads.g.doubleclick.net",
+    "securepubads.g.doubleclick.net"
+  ],
+  "normal_domains": [
+    "www.bilibili.com",
+    "api.bilibili.com",
+    "app.bilibili.com",
+    "grpc.biliapi.net",
+    "i0.hdslb.com",
+    "upos-sz-mirrorcos.bilivideo.com",
+    "github.com",
+    "raw.githubusercontent.com",
+    "www.google.com",
+    "accounts.google.com",
+    "youtube.com",
+    "www.youtube.com",
+    "www.baidu.com",
+    "www.qq.com",
+    "pay.weixin.qq.com",
+    "www.alipay.com",
+    "login.microsoftonline.com",
+    "appleid.apple.com",
+    "d123.cloudfront.net",
+    "www3.doubleclick.net",
+    "pagead.l.doubleclick.net",
+    "accounts.doubleclick.net",
+    "www.googleadservices.com",
+    "log.mmstat.com",
+    "api.taboola.com",
+    "app.adjust.com",
+    "api.branch.io",
+    "not1rx.io",
+    "1rx.io.example",
+    "sub.ad.doubleclick.net"
+  ],
+  "scenarios": {
+    "module": {
+      "ad_domains": {
+        "domains": 10,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "normal_domains": {
+        "domains": 30,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "mixed_case_observation": {
+        "domain": "1rX.iO",
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests": 2
+      }
+    },
+    "module_disabled": {
+      "ad_domains": {
+        "domains": 10,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      }
+    },
+    "profile": {
+      "ad_domains": {
+        "domains": 10,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "normal_domains": {
+        "domains": 30,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "mixed_case_observation": {
+        "domain": "1rX.iO",
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests": 2
+      },
+      "full_http_check": {
+        "checked": 5935,
+        "rejected": 5094,
+        "passed_to_origin": 841
+      }
+    },
+    "profile_with_custom_rules": {
+      "before": [
+        "DOMAIN,sub.1rx.io,DIRECT"
+      ],
+      "after": [
+        "DOMAIN,www3.doubleclick.net,REJECT",
+        "DOMAIN,api.branch.io,REJECT"
+      ],
+      "prior_rule": {
+        "domains": 1,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "later_rules": {
+        "domains": 2,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "ad_domains": {
+        "domains": 2,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "fallback": {
+        "domains": 1,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      }
+    },
+    "profile_removed": {
+      "ad_domains": {
+        "domains": 10,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      }
+    }
+  }
+}
