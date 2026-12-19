@@ -7,6 +7,11 @@ bilivideo.com
 bilivideo.cn
 hdslb.com
 b23.tv
+biligame.com
+biliimg.com
+biliintl.com
+bilibili.tv
+acgvideo.com
 
 # 模块更新、登录、支付和系统服务
 github.com
@@ -17,6 +22,16 @@ login.microsoftonline.com
 appleid.apple.com
 pay.weixin.qq.com
 alipay.com
+alipayobjects.com
+tenpay.com
+captcha.qq.com
+recaptcha.net
+challenges.cloudflare.com
+forter.com
+siftscience.com
+online-metrix.net
+stats.paypal.com
+riskified.com
 
 # 分享跳转、推送、隐私选择：不按整个服务域名拦截
 api.branch.io
@@ -24,3 +39,40 @@ api.share.mob.com
 app.adjust.world
 msg.umengcloud.com
 data-optout-service.uca.cloud.unity3d.com
+jpush.cn
+jpush.io
+getui.net
+upush.co
+pushcrew.com
+im.umeng.com
+www.umeng.com
+msg.umeng.com
+push.umeng.com
+privacy.commander1.com
+deeplink.mobileapptracking.com
+onelink.me
+onelink.appsflyer.com
+cp.pushwoosh.com
+ha-api.pushwoosh.com
+ads-privacy-api.prd.mz.internal.unity3d.com
+iabusprivacy.pmc.com
+privacy-policy.truste.com
+addthis.com
+admin.appnext.com
+pixel.barion.com
+optout.rtbhouse.com
+www.pubmatic.com
+apps.pubmatic.com
+hq1.appsflyer.com
+adfox.yandex.ru
+privacy.criteo.com
+privacy.as.criteo.com
+privacy.eu.criteo.com
+privacy.us.criteo.com
+www.criteo.com
+marketing.criteo.com
+www.cnzz.com
+img1.126.net
+img2.126.net
+img3.126.net
+www.adkernel.com

@@ -1,0 +1,192 @@
+{
+  "v1_sha256": "038cb42cecbb9a00ea267e627a028637a06da334baa5677d4aa47c92d34ab053",
+  "v2_sha256": "263a03f5c8baa579cb44decf200a43a47955521af310382decd015ac21d13677",
+  "input_sha256": {
+    "disconnect": "2e9862421e192117cbcf16518279cdb27b08281b4177fc7b3424d4eedb4eb51a",
+    "exodus": "bf6922f7c95ceb130fcfabf96c32c615e60d62ca507a4b82dcd74b41061c5121",
+    "china": "ca3bb01b6d7e322c467092d2f33ab4c80dc35859a050402c10af9820e1d9b4ba",
+    "privacy": "90fa8237400d8d531f3a381bc75d59e2c4472222be696f9dd9895cd34856ebc2",
+    "crux": "68ea8076febd92a87c13e7d9f66c00d66e35c8c8359b5ab7dfe3d56cd5f82d66",
+    "umbrella": "3596b395c97e7e204a501bea60c7abc3b48fd806a599b201c8f76af28a65bd18"
+  },
+  "added_exact": 1724,
+  "added_suffix": 72,
+  "added_exact_previously_covered": 114,
+  "removed_exact": [],
+  "removed_suffix": [
+    "ads-privacy-api.prd.mz.internal.unity3d.com",
+    "beacon.riskified.com",
+    "cp.pushwoosh.com",
+    "criteo.com",
+    "e.qq.com",
+    "h.online-metrix.net",
+    "ha-api.pushwoosh.com",
+    "hq1.appsflyer.com",
+    "iabusprivacy.pmc.com",
+    "onelink.appsflyer.com",
+    "privacy-policy.truste.com"
+  ],
+  "matched": {
+    "disconnect_Advertising": {
+      "hosts": 2767,
+      "v1": 609,
+      "v2": 632,
+      "gained": 24,
+      "lost": 1
+    },
+    "disconnect_Analytics": {
+      "hosts": 528,
+      "v1": 80,
+      "v2": 84,
+      "gained": 4,
+      "lost": 0
+    },
+    "umbrella_disconnect_Advertising": {
+      "hosts": 25193,
+      "v1": 8549,
+      "v2": 8804,
+      "gained": 478,
+      "lost": 223
+    },
+    "umbrella_disconnect_Analytics": {
+      "hosts": 5895,
+      "v1": 1165,
+      "v2": 1286,
+      "gained": 122,
+      "lost": 1
+    },
+    "umbrella_disconnect_union": {
+      "hosts": 31081,
+      "v1": 9714,
+      "v2": 10090,
+      "gained": 600,
+      "lost": 224
+    },
+    "exodus_Advertisement": {
+      "hosts": 174,
+      "v1": 93,
+      "v2": 112,
+      "gained": 19,
+      "lost": 0
+    },
+    "exodus_Analytics": {
+      "hosts": 225,
+      "v1": 78,
+      "v2": 81,
+      "gained": 3,
+      "lost": 0
+    },
+    "exodus_Profiling": {
+      "hosts": 38,
+      "v1": 11,
+      "v2": 12,
+      "gained": 1,
+      "lost": 0
+    },
+    "easylist_china": {
+      "hosts": 5823,
+      "v1": 3,
+      "v2": 635,
+      "gained": 632,
+      "lost": 0
+    },
+    "easyprivacy": {
+      "hosts": 43663,
+      "v1": 900,
+      "v2": 1061,
+      "gained": 163,
+      "lost": 2
+    },
+    "targeted_ads": {
+      "hosts": 84,
+      "v1": 18,
+      "v2": 84,
+      "gained": 66,
+      "lost": 0
+    },
+    "targeted_allow": {
+      "hosts": 163,
+      "v1": 18,
+      "v2": 0,
+      "gained": 0,
+      "lost": 18
+    }
+  },
+  "crux": {
+    "by_rank_bucket": {
+      "1000": {
+        "hosts": 1000,
+        "v1": 0,
+        "v2": 0,
+        "gained": 0,
+        "lost": 0
+      },
+      "5000": {
+        "hosts": 3998,
+        "v1": 1,
+        "v2": 2,
+        "gained": 1,
+        "lost": 0
+      },
+      "10000": {
+        "hosts": 5000,
+        "v1": 1,
+        "v2": 1,
+        "gained": 0,
+        "lost": 0
+      },
+      "50000": {
+        "hosts": 39978,
+        "v1": 10,
+        "v2": 9,
+        "gained": 2,
+        "lost": 3
+      },
+      "100000": {
+        "hosts": 49968,
+        "v1": 7,
+        "v2": 8,
+        "gained": 1,
+        "lost": 0
+      },
+      "500000": {
+        "hosts": 399590,
+        "v1": 40,
+        "v2": 41,
+        "gained": 3,
+        "lost": 2
+      },
+      "1000000": {
+        "hosts": 499380,
+        "v1": 47,
+        "v2": 51,
+        "gained": 6,
+        "lost": 2
+      }
+    },
+    "newly_matched": [
+      "ad.nvdvr.cn",
+      "ad.ymcdn.org",
+      "adv.clickadu.net",
+      "adv1.clickadu.net",
+      "adv2.clickadu.net",
+      "advdl.clickadu.net",
+      "adx.admicro.vn",
+      "cdn.iads.unity3d.com",
+      "cdn.liftoff-creatives.io",
+      "click.liftoff.io",
+      "sf16-static.i18n-pglstatp.com",
+      "sf3-fe-tos.pglstatp-toutiao.com",
+      "xj.gdt.qq.com"
+    ],
+    "no_longer_matched": [
+      "cat.eu.criteo.com",
+      "hq1.appsflyer.com",
+      "marketing.criteo.com",
+      "privacy.as.criteo.com",
+      "privacy.eu.criteo.com",
+      "privacy.us.criteo.com",
+      "www.criteo.com"
+    ]
+  }
+}

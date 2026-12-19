@@ -247,10 +247,14 @@ def cross_check(module: Path, manifest: Path, sources: Path = Path("sources"),
         if line.strip().startswith(("DOMAIN,", "DOMAIN-SUFFIX,"))
     ]
     lock, data = builder.read_snapshot(sources)
-    ag, pgl, adw, exceptions = builder.parse_snapshot(data)
+    evidence = builder.parse_snapshot(data)
+    ag, pgl, adw, exceptions, anti, mobile, chinese = evidence
     allowed = exceptions | builder.read_allowlist(allowlist)
-    hosts = pgl | adw
-    expected, _, _ = builder.select_rules(ag, hosts, allowed)
+    hosts = evidence.hosts
+    reviewed = builder.read_reviewed(sources)
+    extra_suffixes, extra_exact = builder.extensions(evidence, reviewed)
+    expected, _, _ = builder.select_rules(ag, hosts, allowed, extra_suffixes=extra_suffixes,
+                                          extra_exact=extra_exact, reviewed=reviewed)
     bad = []
     if rules != list(expected.values()):
         bad.append("模块与快照及放行策略推导出的有序规则不一致")
@@ -258,21 +262,42 @@ def cross_check(module: Path, manifest: Path, sources: Path = Path("sources"),
         bad.append("清单行数与预期规则数不符")
     for (d, rule), row in zip(expected.items(), rows):
         source = d if d in ag else builder.covered_by_shorter(d, ag)
+        anti_source = d if d in anti else builder.covered_by_shorter(d, anti)
         if row != {
-            "domain": d, "rule": rule, "in_adguard_dns": "True",
+            "domain": d, "rule": rule, "in_adguard_dns": str(bool(source)),
             "in_pgl": str(d in pgl), "in_adaway": str(d in adw),
-            "adguard_rule": f"||{source}^",
+            "adguard_rule": f"||{source}^" if source else "",
+            "anti_ad_rule": f"address=/{anti_source}/" if anti_source else "",
+            "in_adguard_mobile": str(d in mobile), "in_adguard_chinese": str(d in chinese),
         }:
             bad.append(f"清单中的规则或来源不符：{d}")
 
     exact = {r.split(",")[1] for r in rules if r.startswith("DOMAIN,")}
     suffixes = {r.split(",")[1] for r in rules if r.startswith("DOMAIN-SUFFIX,")}
-    for d in sorted(allowed | builder.PROTECTED_SUFFIXES):
+    for d in sorted(allowed | builder.PROTECTED_SUFFIXES | reviewed["hosts"]):
         if d in exact or d in suffixes or builder.covered_by_shorter(d, suffixes):
             bad.append(f"拦截了受保护域名：{d}")
+    for d in sorted(reviewed["exact"]):
+        if d in suffixes or builder.covered_by_shorter(d, suffixes):
+            bad.append(f"精确主机被扩大为后缀：{d}")
+    limited = reviewed["hosts"] | reviewed["exact"]
+    for d in sorted(suffixes):
+        if builder.covered_by_shorter(d, limited):
+            bad.append(f"精确子域被扩大为后缀：{d}")
+    for d in sorted(exact - reviewed["exact"]):
+        if builder.covered_by_shorter(d, reviewed["hosts"]) and (
+                d not in hosts or d.partition(".")[0] in builder.RESERVED_HOST_LABELS):
+            bad.append(f"未通过 hosts 限定条件的子域：{d}")
     for d in sorted(exact | suffixes):
-        if d not in hosts or (d not in ag and (d in suffixes or not builder.covered_by_shorter(d, ag))):
-            bad.append(f"缺少 AdGuard 或 hosts 来源：{d}")
+        # 单独复核后缀权限、精确条目的来源组合，不依赖生成器选择的类型。
+        root = d in ag and (d in hosts or (d in anti and d in reviewed["suffix"]))
+        host_evidence = d in hosts and (builder.covered_by_shorter(d, ag) or d in anti)
+        endpoint = d in ag and (d in mobile or d in anti)
+        if d in reviewed["exact"]:
+            endpoint = (d in ag or builder.covered_by_shorter(d, ag)) and (
+                d in mobile or d in anti or builder.covered_by_shorter(d, anti))
+        if not root and (d in suffixes or not (host_evidence or endpoint)):
+            bad.append(f"缺少相应类型的上游依据：{d}")
         if builder.covered_by_shorter(d, allowed):
             bad.append(f"拦截了放行域名的子域：{d}")
     return {

@@ -2,12 +2,19 @@
   "source_sha256": {
     "adguard_dns_filter_1.txt": "fb048a9d5773ffb4e395acdb40187d5bbb1e724e65f90bb447e3ff80122e85fe",
     "pgl_yoyo_hosts.txt": "d2b0e459e28c82a4ef95e5cc4aab1c02d771ba8f4fb1285d31023c98a7312da4",
-    "adaway_hosts.txt": "ab12df220d2c20e659b66e65f8a015cb4c6eafa863d7312c605d7efefbe93d55"
+    "adaway_hosts.txt": "ab12df220d2c20e659b66e65f8a015cb4c6eafa863d7312c605d7efefbe93d55",
+    "anti-ad.conf": "2df64a690bed18589e81e5cba2f148c344b8e59a2521a7ac31009f8efb50a1a3",
+    "adguard_mobile_11.txt": "c06e95a9dff3da74034d943bab85f65529e0474d963faa3e94baf4654a489d40",
+    "adguard_chinese_224.txt": "61b357e4f8d3829d5a7163b083c9156289960e59f61009ca81139dbd5512ebdd"
   },
-  "snapshot_sha256": "938b7ded198c32574e8b6f823dad580428abd6b8ff06858046161eae12fbe075",
+  "reviewed_sha256": "292a19e25e3517f79992daeca4f567f430ea4e10b1d36ff56d3e68a7dc9ec890",
+  "snapshot_sha256": "f23fed14202bf2ce05342d480badaf51e8a007527c7261dbd5e09ba34534ba83",
   "adguard_dns_domains": 206343,
   "pgl_domains": 3578,
   "adaway_domains": 6538,
+  "anti_ad_domains": 102725,
+  "adguard_mobile_domains": 891,
+  "adguard_chinese_domains": 5947,
   "consensus_raw": 2464,
   "exception_domains": 216,
   "skipped": {

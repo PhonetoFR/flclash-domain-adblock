@@ -2,3 +2,6 @@ __pycache__/
 /sources/adguard_dns_filter_1.txt
 /sources/pgl_yoyo_hosts.txt
 /sources/adaway_hosts.txt
+/sources/anti-ad.conf
+/sources/adguard_mobile_11.txt
+/sources/adguard_chinese_224.txt

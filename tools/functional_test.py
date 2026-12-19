@@ -25,6 +25,27 @@ BLOCKED = (
     "1rx.io", "sub.1rx.io", "pagead2.googlesyndication.com", "adservice.google.com",
     "ads.youtube.com", "ad.xiaomi.com", "doubleclick.net", "ad.doubleclick.net",
     "googleads.g.doubleclick.net", "securepubads.g.doubleclick.net",
+    "c.gdt.qq.com", "pgdt.gtimg.cn", "mobads.baidu.com", "hm.baidu.com",
+    "api-access.pangolin-sdk-toutiao.com", "p3-ad-sign.byteimg.com", "open.e.kuaishou.com",
+    "adreq.vivo.com.cn", "bdapi.ads.oppomobile.com", "adsfs.heytapimage.com",
+    "adx-dre.op.hicloud.com", "adv.sec.miui.com", "ad.weibo.com", "ad.youku.com",
+    "ad-api.cnblogs.com", "ad.tencentmusic.com", "mediation.unity3d.com",
+    "ads.pubmatic.com", "bid.pubmatic.com", "cdn.liftoff.io", "ad.weplayer.cc",
+    "events.hotjar.io", "vc.hotjar.io", "static.hotjar.com", "www.clarity.ms",
+    "mc.yandex.ru", "an.yandex.ru", "bat.bing.com", "api.segment.io",
+    "report.appmetrica.yandex.net", "static.googleadsserving.cn",
+    "srtb.msn.cn", "sdk.beizi.biz", "adservice.sigmob.cn", "adx-bj.anythinktech.com",
+    "qzs.gdtimg.com", "pglstatp-toutiao.com", "news.ssp.qq.com", "v3.gdt.qq.com",
+    "ecmb.bdimg.com", "emdcadvertise.eastmoney.com", "ax.ifeng.com", "theta.sogoucdn.com",
+    "api.permutive.app", "c.cnzz.com", "tags.growingio.com", "analytics.id5-tech.io", "ads.umeng.com",
+    "sdk.e.qq.com", "sdkreport.e.qq.com", "p.l.qq.com", "beaconcdn.qq.com",
+    "ads-img-al.xhscdn.com", "ads-img-bak.xhscdn.com", "wlog.kuaishou.com",
+    "pcapp-data-collect.youku.com", "xdcs-collector.ximalaya.com", "mcs.zijieapi.com",
+    "adx.ads.heytapmobi.com", "stsdk.vivo.com.cn", "event.tradplusad.com",
+    "cdn.iads.unity3d.com", "o-sdk.mediation.unity3d.com", "analytics.adjust.com",
+    "rec.mouseflow.com", "collect-v6.51.la", "pingback.giphy.com", "adclick.g.doubleclick.net",
+    "us-ads.openx.net", "bidder.taboola.com", "ads.eu.criteo.com", "ssp-sync.criteo.com",
+    "rtb.sg1.as.criteo.com", "gum.criteo.com",
 )
 ALLOWED = (
     "www.bilibili.com", "api.bilibili.com", "app.bilibili.com", "grpc.biliapi.net",
@@ -35,6 +56,41 @@ ALLOWED = (
     "www3.doubleclick.net", "pagead.l.doubleclick.net", "accounts.doubleclick.net",
     "www.googleadservices.com", "log.mmstat.com", "api.taboola.com", "app.adjust.com",
     "api.branch.io", "not1rx.io", "1rx.io.example", "sub.ad.doubleclick.net",
+    "api.live.bilibili.com", "line3-h5-mobile-api.biligame.com", "passport.bilibili.com",
+    "live.bilibili.com", "s1.hdslb.com", "upos-sz-mirrorali.bilivideo.com", "b23.tv",
+    "api.bilibili.tv", "main.biliimg.com", "i1.hdslb.com", "app.biliapi.com",
+    "www.biligame.com", "grpc.biliapi.net.example", "githubusercontent.com",
+    "adblock-tester.com", "www.googleadservices.com.hk", "connect.facebook.net",
+    "www.googletagmanager.com", "accounts.google.cn", "fonts.googleapis.com",
+    "i.ytimg.com", "i.ytimg.cn", "www.gstatic.com", "challenges.cloudflare.com",
+    "cdn.jsdelivr.net", "captcha.su.baidu.com", "passport.baidu.com", "captcha.qq.com",
+    "open.weixin.qq.com", "mp.weixin.qq.com", "file.wx.qq.com", "video.qq.com",
+    "v.qq.com", "y.qq.com", "qpic.cn", "imgcache.qq.com", "qzonestyle.gtimg.cn",
+    "www.weibo.com", "www.youku.com", "www.iqiyi.com", "www.douyin.com",
+    "www.kuaishou.com", "www.zhihu.com", "www.taobao.com", "login.taobao.com",
+    "www.jd.com", "pro.m.jd.com", "m.meituan.com", "cashier.alipay.com", "tenpay.com",
+    "account.xiaomi.com", "id1.cloud.huawei.com", "push.hicloud.com", "push.apple.com",
+    "fcm.googleapis.com", "mtalk.google.com", "im64.jpush.cn", "sis.jpush.io",
+    "sdk.open.talk.getui.net", "msg.umengcloud.com", "push.umeng.com", "sec.umeng.com",
+    "api3.siftscience.com", "b.stats.paypal.com", "api.addthis.com", "app.segment.com",
+    "app.appsflyer.com", "redirect.appmetrica.yandex.com", "deeplink.mobileapptracking.com",
+    "privacy.commander1.com", "cmp.inmobi.com", "cmp.osano.com",
+    "notify.bugsnag.com", "browser.sentry-cdn.com", "admin.appnext.com",
+    "www.pubmatic.com", "child.ads.pubmatic.com", "notgdt.qq.com", "gdt.qq.com.example",
+    "img1.126.net", "img3.126.net", "www.growingio.com", "h.online-metrix.net",
+    "optout.rtbhouse.com", "www.cnzz.com", "www.adkernel.com", "www.umeng.com",
+    "www.ifeng.com", "finance.eastmoney.com", "img.alicdn.com", "www.ithome.com",
+    "s1.bdstatic.com", "www.cnblogs.com", "passport.weibo.com", "docs.qq.com",
+    "e.qq.com", "third.example.e.qq.com", "hq1.appsflyer.com", "apps.pubmatic.com", "criteo.com",
+    "www.criteo.com", "marketing.criteo.com", "privacy.criteo.com", "privacy.as.criteo.com",
+    "privacy.eu.criteo.com", "privacy.us.criteo.com", "adfox.yandex.ru", "privacy-policy.truste.com",
+    "iabusprivacy.pmc.com", "beacon.riskified.com", "cp.pushwoosh.com", "ha-api.pushwoosh.com",
+    "ads-privacy-api.prd.mz.internal.unity3d.com", "onelink.appsflyer.com", "support.mouseflow.com",
+    "www.xiaohongshu.com", "sns-img-qc.xhscdn.com", "consent.adjust.com", "message.bilibili.com",
+    "member.bilibili.com", "account.bilibili.com", "api.vc.bilibili.com", "i2.hdslb.com",
+    "upos-sz-mirrorhw.bilivideo.com", "health.heytapmobi.com", "store.heytapmobi.com",
+    "push.heytapmobi.com", "www.toutiao.com", "www.51.la", "optout.aboutads.info",
+    "5471782.fls.doubleclick.net", "nineto5mac-d.openx.net", "cdn.taboola.com",
 )
 LOOPBACK = "127.0.0.1"
 BODY = b"local-test-ok"
@@ -44,10 +100,11 @@ MIXED_CASE = "1rX.iO"
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.hits.append(self.path)
+        data = getattr(self.server, "provider", BODY) if self.path == "/domains.txt" else BODY
         self.send_response(200)
-        self.send_header("Content-Length", str(len(BODY)))
+        self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(BODY)
+        self.wfile.write(data)
 
     def log_message(self, *args):
         pass
@@ -95,7 +152,7 @@ def http_cases(rules: list[str], sources: Path, allowlist: Path) -> dict[str, in
     exact = {r.split(",")[1] for r in rules if r.startswith("DOMAIN,")}
     suffixes = {r.split(",")[1] for r in rules if r.startswith("DOMAIN-SUFFIX,")}
     _, data = builder.read_snapshot(sources)
-    _, _, _, exceptions = builder.parse_snapshot(data)
+    exceptions = builder.parse_snapshot(data).exception
     exceptions.update(builder.read_allowlist(allowlist))
     protected = {d for d in builder.PROTECTED_SUFFIXES if "." in d}
     reject = exact | suffixes | {"probe." + d for d in suffixes}
@@ -125,6 +182,73 @@ def apply_config(core: Core, home: Path, config: dict, fragment: str, expected: 
         raise RuntimeError(f"应用测试配置时出现警告：{applied['warnings']}")
     core.call("engine.start", {})
     verify_routing_rules(core, expected)
+
+
+def verify_profile(core: Core, home: Path, profile: Path, fragment: str, rules: list[str]) -> dict:
+    data = profile.read_bytes()
+    if data != (builder.PROFILE_HEADER + fragment + builder.PROFILE_FOOTER).encode():
+        raise ValueError("完整直连配置与模块或模板不一致")
+    file = home / "config.yaml"
+    file.write_bytes(data)
+    params = {"profile": {"path": str(file)}}
+    validation = core.call("config.validate", params)
+    inspected = core.call("profile.inspect", params)
+    if (validation["issues"] or inspected["rules"] != len(rules) + 1 or inspected["proxies"]
+            or inspected["matchRules"] != ["MATCH,DIRECT"] or core.call("config.apply", {})["warnings"]):
+        raise RuntimeError("完整直连配置校验失败")
+    verify_routing_rules(core, rules)
+    return {"sha256": builder.digest(data), "issues": validation["issues"],
+            "inspected_rules": inspected["rules"], "proxies": inspected["proxies"],
+            "match": inspected["matchRules"]}
+
+
+def verify_provider(core: Core, home: Path, server: ThreadingHTTPServer, path: Path,
+                    rules: list[str], cases: dict[str, int]) -> dict:
+    """先由内核通过本机 HTTP 下载文本，再直接读取内核生成的 MRS，分别实测。"""
+    payload = path.read_bytes()
+    if payload != builder.provider_text(rules).encode("ascii"):
+        raise ValueError("远程规则集与模块不一致")
+    server.provider = payload
+    server.hits.clear()
+    cached = home / "downloaded.txt"
+    with socket.socket() as sock:
+        sock.bind((LOOPBACK, 0))
+        proxy = sock.getsockname()[1]
+    mixed = (MIXED_CASE, "DoubLeClick.Net", "BAT.BING.COM", "V3.GdT.QQ.cOM")
+    cfg = {
+        "log-level": "warning", "mixed-port": proxy, "allow-lan": False, "mitm": {"enable": False},
+        "hosts": dict.fromkeys(cases.keys() | set(BLOCKED + ALLOWED + mixed), LOOPBACK),
+        "rules": ["RULE-SET,DomainAds,REJECT", "MATCH,DIRECT"],
+    }
+    result = {}
+    for fmt in ("text", "mrs"):
+        if fmt == "text":
+            source = {"type": "http", "path": str(cached), "interval": 86400,
+                      "url": f"http://{LOOPBACK}:{server.server_port}/domains.txt"}
+        else:
+            compiled, = (home / "rule-set-cache").glob(builder.digest(payload) + "-*.mrs")
+            source = {"type": "file", "path": str(compiled)}
+        cfg["rule-providers"] = {"DomainAds": {"behavior": "domain", "format": fmt, **source}}
+        (home / "config.yaml").write_bytes(builder.json_bytes(cfg))
+        if core.call("config.apply", {})["warnings"]:
+            raise RuntimeError(f"{fmt} 规则集加载警告")
+        core.call("engine.start", {})
+        installed, = core.call("provider.list", {})["providers"]
+        if (installed["count"] != len(rules) or installed["format"] != fmt
+                or installed["behavior"] != "domain"):
+            raise RuntimeError(f"{fmt} 规则集未完整加载：{installed}")
+        if fmt == "text" and (server.hits != ["/domains.txt"] or cached.read_bytes() != payload):
+            raise RuntimeError("HTTP 规则集下载内容或请求次数异常")
+        used = Path(source["path"]).read_bytes()
+        result[fmt] = {
+            "sha256": builder.digest(used), "bytes": len(used), "domains": installed["count"],
+            "vehicle": installed["vehicleType"],
+            "ad_domains": verify_group(proxy, server, BLOCKED, True),
+            "normal_domains": verify_group(proxy, server, ALLOWED, False),
+            "mixed_case": verify_group(proxy, server, mixed, True),
+            "full_http_check": verify_http_cases(proxy, server, cases),
+        }
+    return result
 
 
 def run(core: Core, home: Path, server: ThreadingHTTPServer, text: str,
@@ -185,6 +309,8 @@ def main() -> None:
     ap.add_argument("--core", default=None)
     ap.add_argument("--out", type=Path, default=Path("reports"))
     ap.add_argument("--rules-file", type=Path, help="额外核对并实测 --rules-out 导出的 YAML 列表")
+    ap.add_argument("--profile-file", type=Path, help="额外校验和加载完整直连配置")
+    ap.add_argument("--provider-file", type=Path, help="实测文本规则集及内核编译的 MRS")
     args = ap.parse_args()
     problems = check(args.module)["problems"]
     if problems:
@@ -203,6 +329,9 @@ def main() -> None:
         core = Core(binary, tmp)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
+            home = Path(tmp)
+            if args.profile_file:
+                profile = verify_profile(core, home, args.profile_file, fragment, rules)
             report = {
                 "module": args.module.name,
                 "module_sha256": builder.digest(text.encode()),
@@ -213,8 +342,12 @@ def main() -> None:
                 "origin": LOOPBACK,
                 "ad_domains": BLOCKED,
                 "normal_domains": ALLOWED,
-                "scenarios": run(core, Path(tmp), server, text, rules, fragment, cases),
+                "scenarios": run(core, home, server, text, rules, fragment, cases),
             }
+            if args.profile_file:
+                report["direct_profile"] = profile
+            if args.provider_file:
+                report["provider"] = verify_provider(core, home, server, args.provider_file, rules, cases)
         finally:
             core.close()
             server.shutdown()
