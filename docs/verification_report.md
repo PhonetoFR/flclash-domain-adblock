@@ -6,7 +6,7 @@
 
 ## 1. 开启 HTTPS 解密，同时使用两个模块
 
-[双模块测试结果](../reports/dual_module_test.json) · [测试程序](../tools/dual_module_test.py) · [HTTP/2 模拟站](../tools/bili_fixture.mjs)
+[SGModule 与 B 站联测](../reports/dual_module_test.json) · [YAML 与 B 站联测](../reports/dual_module_yaml.json) · [测试程序](../tools/dual_module_test.py) · [HTTP/2 模拟站](../tools/bili_fixture.mjs)
 
 - 使用实际模块文件和相对路径 `modules/…`。测试前校验 [B 站模块](https://github.com/PhonetoFR/flclash-mitm-adblock/blob/d2ea97189145f3207fae5ef3faa340192c9bbfcc/modules/FlClash-Bili-AdBlock.stoverride)及其[固定脚本](https://github.com/PhonetoFR/flclash-mitm-adblock/blob/9f8e1e1a9ad11f1b7571418bfb95db9699f8288a/scripts/bili-video-ads.js)的 SHA-256，预置到测试内核的资源缓存。检查 `inForce`、拒收项、实际路由表、脚本 URL、文件名及资源状态 `ok`。通用模块解析为 4,452 条规则，无脚本、远程资源、解密主机或忽略项。
 - HTTP/2 测试使用两条独立信任链，客户端按主机名仅信任预期的证书。临时内核的上游 HTTP 代理只能连接本进程的回环模拟站。为接入该自签源站，测试进程在这一步跳过内核对上游的证书校验；客户端仍校验证书和主机名。发布的模块和配置均未添加跳过校验的设置。
@@ -37,16 +37,18 @@
 [构建报告](../reports/build_report.json) · [静态检查](../reports/static_check.json) · [内核检查](../reports/core_check.json) · [完整解析](../reports/core_readmodule.json) · [功能测试](../reports/functional_test.json)
 
 - 与[已发布的 V1](https://github.com/PhonetoFR/flclash-domain-adblock/tree/a5c8dd2de0d4b30cc7188bdccf3b1eee7b261a52)相比，从 2,667 条增加到 **4,452 条**：2,488 条 `DOMAIN-SUFFIX`、1,964 条 `DOMAIN`，全部为 `REJECT`。模块 159,851 字节。新增 72 条后缀、1,724 条精确规则，去掉 11 条旧后缀。其中 114 个精确主机原本由旧后缀覆盖，包括 `e.qq.com` 下的 4 个主机和 `criteo.com` 下的 110 个主机。
-- 20 项离线测试通过，覆盖上游变动、审核范围、例外、导出和重建。[来源清单](../reports/rules_manifest.csv)逐行校验，快照、审核列表、六份本地原文哈希和重算结果一致。使用不同的 Python 哈希种子和输出目录验证离线重建，模块、两种 YAML、域名文本、清单和构建报告逐字节一致。静态检查无重复、冗余、冲突和非域名规则。
+- 21 项离线测试通过，覆盖旧版配置升级、上游变动、审核范围、例外、导出和重建。[来源清单](../reports/rules_manifest.csv)逐行校验，快照、审核列表、六份本地原文哈希和重算结果一致。使用不同的 Python 哈希种子和输出目录验证离线重建，模块、两种 YAML、域名文本、清单和构建报告逐字节一致。静态检查无重复、冗余、冲突和非域名规则。
 - 普通 HTTP 拒绝样本返回 `502`，CONNECT 隧道内的本地探针断开，模拟源站无请求；放行样本的两种请求都返回 `200` 并核对路径和响应体。CONNECT 内的探针使用明文，TLS 验证单独见第 1 节。
 - 全量 HTTP 检查包括 **6,940 个应拦目标**（4,452 个规则主机及 2,488 个后缀的合成子域），**2,694 个应放目标**（精确规则的合成子域、受保护根域、例外及其合成子域，去重后）。双模块通用在前、普通配置列表、HTTP 下载的文本规则集和内核生成的本地 MRS 均通过全部 9,634 项检查。测试数反映匹配边界，不代表真实广告数。
 
 | 加载方式 | 结果 |
 | --- | --- |
 | `.sgmodule` | 解析为 Surge，规则与实际路由表逐条一致。显式向内核传入模块时，即使 `mitm.enable: false` 也可验证路由；[v0.9.6 客户端](https://github.com/concord-net/FlClash/blob/v0.9.6/lib/common/task.dart#L327-L346)在这一状态下不会传模块。 |
-| [完整直连配置](../profiles/FlClash-Domain-AdBlock.yaml) | `config.validate` 无问题，`profile.inspect` 为 4,453 条规则、0 个代理，最后为 `MATCH,DIRECT`，加载后的路由顺序正确。 |
+| [兼容两个入口的 YAML](../profiles/FlClash-Domain-AdBlock.yaml) | 独立配置：`config.validate` 无问题，`profile.inspect` 为 4,452 条规则、0 个代理、无 `MATCH`。只添加回环监听和主机映射，验证了 9,634 个目标。模块入口：解析为 Stash，4,452 条规则、0 行忽略，与 `.sgmodule` 的实际路由逐条一致。 |
 | [YAML 规则列表](../rules/FlClash-Domain-AdBlock.yaml) | 保留自定义规则优先级：前置的 `sub.1rx.io` 例外生效，`1rx.io` 仍拒绝；后置自定义拒绝 `www3.doubleclick.net`、`api.branch.io` 也生效。移除列表后 84 个拦截样本全部到达模拟源站。 |
 | [域名文本规则集](../rules/FlClash-Domain-AdBlock.txt) | HTTP 下载一次，84,415 字节，加载 4,452 条。普通主机名为精确匹配，`+.` 前缀含本域与子域。另验证内核生成的 50,438 字节 MRS 缓存；不发布依赖特定内核的缓存文件。 |
+
+**四行忽略问题**：用 `mitm.readModule` 读取[旧 YAML](https://github.com/PhonetoFR/flclash-domain-adblock/blob/dcd07e6641f811054fed8187ed2c852451fb729d/profiles/FlClash-Domain-AdBlock.yaml)时复现了 `mode: rule`、`proxies: []`、`mitm:` 和 `- MATCH,DIRECT` 四条忽略记录。新版只保留 `rules:` 和原有的拒绝规则。独立配置在规则模式下[匹配结束后默认直连](https://github.com/concord-net/concord/blob/1a5fa60285bc2a864a5cd539c55a81f13b31eba0/crates/tunnel/src/route.rs#L425-L429)；作为模块时还会继续匹配原配置的分流规则。
 
 单独用 README 中的远程规则集示例验证了 GitHub 下载。空缓存启动后 `DomainAds` 从 0 条自动变为 4,452 条，下载文件与发布版本逐字节一致；手动更新和使用本地缓存重启也都加载了 4,452 条。内核[异步加载规则集](https://github.com/concord-net/concord/blob/1a5fa60285bc2a864a5cd539c55a81f13b31eba0/crates/engine/src/resources/rule_providers.rs#L570-L645)，首次下载完成前，普通配置中的这条 `RULE-SET` 可能尚未生效。通用 `.sgmodule` 直接内含所有规则。
 
@@ -136,6 +138,8 @@ curl -fsSL "$raw/flclash-domain-adblock/a5c8dd2de0d4b30cc7188bdccf3b1eee7b261a52
 curl -fsSL "$raw/flclash-mitm-adblock/d2ea97189145f3207fae5ef3faa340192c9bbfcc/modules/FlClash-Bili-AdBlock.stoverride" -o "$work/bili.stoverride"
 curl -fsSL "$raw/flclash-mitm-adblock/9f8e1e1a9ad11f1b7571418bfb95db9699f8288a/scripts/bili-video-ads.js" -o "$work/bili.js"
 python3 tools/dual_module_test.py --bili "$work/bili.stoverride" --script "$work/bili.js"
+python3 tools/dual_module_test.py --bili "$work/bili.stoverride" --script "$work/bili.js" \
+  --module profiles/FlClash-Domain-AdBlock.yaml --out reports/dual_module_yaml.json
 python3 tools/benchmark.py --bili "$work/bili.stoverride" --script "$work/bili.js" \
   --baseline "$work/v1.sgmodule" --rounds 16 --requests 2400 --https-requests 180
 ```

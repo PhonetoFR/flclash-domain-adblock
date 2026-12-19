@@ -269,14 +269,20 @@ HEADER = """#!name=FlClash 通用广告拦截（仅域名）
 [Rule]
 """
 
-PROFILE_HEADER = """# FlClash 通用域名广告拦截（直连版，无代理节点）
+PROFILE_HEADER = """# FlClash 通用域名广告拦截（轻量版 V2）
+# 作为独立配置：无代理节点，规则模式下未命中时直连。作为模块：未命中时沿用原分流。
+rules:
+"""
+
+# 只用于识别旧版生成文件，升级时仍拒绝覆盖用户自定义配置。
+LEGACY_PROFILE_HEADER = """# FlClash 通用域名广告拦截（直连版，无代理节点）
 mode: rule
 proxies: []
 mitm:
   enable: false
 rules:
 """
-PROFILE_FOOTER = "  - MATCH,DIRECT\n"
+LEGACY_PROFILE_FOOTER = "  - MATCH,DIRECT\n"
 
 
 def digest(data: bytes) -> str:
@@ -467,17 +473,21 @@ def build(
     if len(paths) != len(set(paths)):
         raise ValueError("列表、规则集和完整配置不能导出到同一个文件")
     exports = []
-    for path, header, footer in ((rules_out, "", ""), (profile_out, PROFILE_HEADER, PROFILE_FOOTER)):
+    for path, header in ((rules_out, ""), (profile_out, PROFILE_HEADER)):
         if path is None:
             continue
         if path.exists():
             previous = path.read_text(encoding="utf-8")
-            if not previous.startswith(header) or not previous.endswith(footer):
+            if header and previous.startswith(LEGACY_PROFILE_HEADER) and previous.endswith(LEGACY_PROFILE_FOOTER):
+                previous = previous.removeprefix(LEGACY_PROFILE_HEADER).removesuffix(LEGACY_PROFILE_FOOTER)
+            elif previous.startswith(header):
+                previous = previous.removeprefix(header)
+            else:
                 raise ValueError(f"拒绝覆盖已有配置或其他文件：{path}")
-            rule_lines = previous.removeprefix(header).removesuffix(footer).splitlines()
-            if any(not re.fullmatch(r"  - DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,REJECT", line) for line in rule_lines):
+            if any(not re.fullmatch(r"  - DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,REJECT", line)
+                   for line in previous.splitlines()):
                 raise ValueError(f"拒绝覆盖已有配置或其他文件：{path}")
-        exports.append((path, (header + profile_rules(rules.values()) + footer).encode()))
+        exports.append((path, (header + profile_rules(rules.values())).encode()))
     text = HEADER.replace("__COUNT__", str(len(rules))) + "\n".join(rules.values()) + "\n"
     module = text.encode("utf-8")
     if len(rules) > 5000 or len(module) > 180 * 1024:
@@ -543,7 +553,7 @@ def main() -> None:
     ap.add_argument("--reports", type=Path, default=Path("reports"))
     ap.add_argument("--allowlist", type=Path, default=ALLOWLIST)
     ap.add_argument("--rules-out", type=Path, help="额外导出普通配置的 YAML 规则列表，不含 rules: 键")
-    ap.add_argument("--profile-out", type=Path, help="额外导出可导入的完整 YAML 配置，未命中时直连")
+    ap.add_argument("--profile-out", type=Path, help="额外导出仅含 rules 的 YAML，兼容配置和模块入口")
     ap.add_argument("--provider-out", type=Path, help="额外导出 behavior: domain 的文本规则集")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--verify-sources", action="store_true", help="用本地原文复核快照和 SHA-256")

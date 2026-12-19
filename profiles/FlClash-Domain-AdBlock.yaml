@@ -1,8 +1,5 @@
-# FlClash 通用域名广告拦截（直连版，无代理节点）
-mode: rule
-proxies: []
-mitm:
-  enable: false
+# FlClash 通用域名广告拦截（轻量版 V2）
+# 作为独立配置：无代理节点，规则模式下未命中时直连。作为模块：未命中时沿用原分流。
 rules:
   - DOMAIN,1.07swz.com,REJECT
   - DOMAIN,1.1010pic.com,REJECT
@@ -4456,4 +4453,3 @@ rules:
   - DOMAIN-SUFFIX,zucks.net,REJECT
   - DOMAIN,zuowen.hydcd.com,REJECT
   - DOMAIN,zx.docin.com,REJECT
-  - MATCH,DIRECT

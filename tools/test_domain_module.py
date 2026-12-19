@@ -222,10 +222,13 @@ class ArtifactTests(unittest.TestCase):
             self.assertEqual(yaml.read_bytes(), PROFILE_RULES.read_bytes())
             self.assertEqual(profile.read_bytes(), DIRECT_PROFILE.read_bytes())
             self.assertEqual(provider.read_bytes(), PROVIDER.read_bytes())
-            self.assertEqual(profile.read_text(encoding="utf-8").splitlines()[-1], "  - MATCH,DIRECT")
             expected = [f"  - {s}" for s in MODULE.read_text(encoding="utf-8").splitlines()
                         if s.startswith("DOMAIN")]
             self.assertEqual(yaml.read_text(encoding="utf-8").splitlines(), expected)
+            # 模块入口会忽略 mode、proxies、mitm 以及 MATCH；只允许 rules 和同一批拒绝规则。
+            active = [s for s in profile.read_text(encoding="utf-8").splitlines()
+                      if s.strip() and not s.startswith("#")]
+            self.assertEqual(active, ["rules:", *expected])
             reviewed.write_bytes(b"suffix test.example\n")
             with self.assertRaises(ValueError):
                 builder.build(root / "sources", root / "modules", root / "reports")
@@ -293,6 +296,23 @@ class ArtifactTests(unittest.TestCase):
                     builder.build(SOURCES, root / "modules", root / "reports", **{flag: profile})
                 self.assertEqual(profile.read_bytes(), original)
                 self.assertFalse((root / "modules").exists())
+
+    def test_migrate_old_profile_without_overwriting_custom_routes(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            profile = root / "profile.yaml"
+            args = SOURCES, root / "modules", root / "reports"
+            old = builder.LEGACY_PROFILE_HEADER + "  - DOMAIN,ads.example,REJECT\n"
+            custom = (old + "  - DOMAIN,login.example,DIRECT\n" + builder.LEGACY_PROFILE_FOOTER).encode()
+            profile.write_bytes(custom)
+            with self.assertRaises(ValueError):
+                builder.build(*args, profile_out=profile)
+            self.assertEqual(profile.read_bytes(), custom)
+            profile.write_bytes((old + builder.LEGACY_PROFILE_FOOTER).encode())
+            builder.build(*args, profile_out=profile)
+            self.assertEqual(profile.read_bytes(), DIRECT_PROFILE.read_bytes())
+            builder.build(*args, profile_out=profile)
+            self.assertEqual(profile.read_bytes(), DIRECT_PROFILE.read_bytes())
 
     def test_local_allowlist_preserves_original_routing(self):
         with TemporaryDirectory() as tmp:

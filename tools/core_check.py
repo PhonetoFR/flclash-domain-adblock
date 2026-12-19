@@ -188,14 +188,15 @@ def summarize_read(result: dict) -> dict:
     }
 
 
-def verify_routing_rules(core: Core, rules: list[str]) -> None:
-    """与实际路由表逐条比较，包含原配置的兜底规则。"""
+def verify_routing_rules(core: Core, rules: list[str], *, expect_match: bool = True) -> None:
+    """与实际路由表逐条比较，只有测试宿主配置显式包含 MATCH,DIRECT。"""
     kinds = {"DOMAIN": "Domain", "DOMAIN-SUFFIX": "DomainSuffix"}
     expected = []
     for rule in rules:
         kind, host, policy = rule.split(",")
         expected.append((kinds[kind], host, policy))
-    expected.append(("Match", "", "DIRECT"))
+    if expect_match:
+        expected.append(("Match", "", "DIRECT"))
     actual = [(r["type"], r["payload"], r["target"]) for r in core.call("rule.list", {})["rules"]]
     if actual != expected:
         raise RuntimeError(f"内核实际路由表内容或顺序不符（预期 {len(expected)} 条，实际 {len(actual)} 条）")

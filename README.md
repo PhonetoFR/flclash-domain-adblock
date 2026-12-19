@@ -10,9 +10,9 @@
 https://raw.githubusercontent.com/PhonetoFR/flclash-domain-adblock/main/modules/FlClash-Domain-AdBlock.sgmodule
 ```
 
-1. FlClash → 工具 → 进阶配置 → MITM → 模块 →「＋」→「从 URL 导入」。已从上面这个地址导入过的，长按通用模块点「更新」即可。
+1. FlClash → 工具 → 进阶配置 → MITM → 模块 →「＋」→「从 URL 导入」。已导入上面的模块或 `profiles/FlClash-Domain-AdBlock.yaml`？直接在通用模块详情点「更新」，两者只启用一个。
 2. 保持**规则模式、HTTPS 解密、HTTP/2** 开启。启用通用模块和原来的 B 站模块，顺序不限。无需更换现有配置，也无需为通用模块另装证书。
-3. 检查通用模块详情：描述含 `轻量版 V2`，规则 `4452` 条，忽略 `0` 条。B 站模块的「远程文件」里应显示脚本已下载。
+3. 检查通用模块详情：规则 `4452` 条，没有「忽略的行」。B 站模块的「远程文件」里应显示脚本已下载。
 4. 在应用访问控制里确认目标应用经过 FlClash。**浏览器如果已被排除，网页流量也会绕过通用规则。**
 
 <details>
@@ -26,7 +26,7 @@ https://raw.githubusercontent.com/PhonetoFR/flclash-mitm-adblock/main/modules/Fl
 
 </details>
 
-**解密范围**：通用模块只含 `[Rule]`，不添加解密主机、证书、脚本、远程文件或 URL 重写。仅启用这两个模块且没有自定义解密主机时，B 站模块声明的 5 个主机负责处理开屏、信息流、暂停广告和播放器下方横幅；`www.bilibili.com` 不在解密名单内。其他应用若访问这 5 个主机，仍可能收到 FlClash 签发的证书。
+**解密范围**：通用模块只含域名规则，不添加解密主机、证书、脚本、远程文件或 URL 重写。仅启用这两个模块且没有自定义解密主机时，B 站模块声明的 5 个主机负责处理开屏、信息流、暂停广告和播放器下方横幅；`www.bilibili.com` 不在解密名单内。其他应用若访问这 5 个主机，仍可能收到 FlClash 签发的证书。
 
 ## V2 改了什么
 
@@ -43,7 +43,7 @@ FlClash v0.9.6 关闭解密后[不会向内核下发 MITM 模块](https://github
 
 ### 直接导入，无代理节点
 
-「配置 → ＋ → 链接」导入并选中，使用规则模式。**这份配置以 `MATCH,DIRECT` 兜底，未拦截的流量全部直连。** 需要代理节点时请保留原订阅，改用下一节。
+「配置 → ＋ → 链接」导入并选中，使用规则模式。**单独选作配置时没有代理节点，未拦截的流量由内核默认直连。** 需要代理节点时请保留原订阅，改用下一节。
 
 ```text
 https://raw.githubusercontent.com/PhonetoFR/flclash-domain-adblock/main/profiles/FlClash-Domain-AdBlock.yaml
@@ -74,7 +74,7 @@ rules:
 
 ## 排查与回滚
 
-- **导入后有忽略行**：通用模块用 `.sgmodule`，B 站模块用 `.stoverride`。误把 `.yaml` 导入模块页时，先停用那一项，再用上面的通用模块链接导入。若已导入其他仓库的旧通用模块，也请停用旧副本。
+- **忽略了 `mode`、`proxies`、`mitm` 和 `MATCH,DIRECT`**：旧版 `profiles/` 链接已修复。在「模块」里打开这项，点「更新」并重新进入详情。新版 YAML 只含 `rules:`，作为模块时未命中请求继续走原分流。若用的是旧版固定链接，可点「来源」换成页首的 `.sgmodule` 地址。本地文件请停用旧副本后从 URL 导入。
 - **有广告没拦住**：先在 FlClash 连接记录里检查请求是否经过代理、主机名和命中规则。域名规则无法区分同一主机上的广告与正文，也不隐藏页面空位。仅有 IP、主机名大小写、缓存、部分 QUIC 流量和视频内嵌推广均可能影响结果。
 - **某个功能异常**：先单独停用通用模块，重启目标应用重试。模块规则排在普通配置规则之前。需要自行例外时，可改用上面的普通配置，或在 `sources/allowlist.list` 添加域名后重建。[反馈问题](https://github.com/PhonetoFR/flclash-domain-adblock/issues)时请提供应用、受影响功能、版本和域名；请勿上传令牌、Cookie、证书私钥或完整订阅。
 - **想回到 V1**：停用 V2，再从[固定版本链接](https://raw.githubusercontent.com/PhonetoFR/flclash-domain-adblock/a5c8dd2de0d4b30cc7188bdccf3b1eee7b261a52/modules/FlClash-Domain-AdBlock.sgmodule)导入 V1。B 站模块可继续使用。

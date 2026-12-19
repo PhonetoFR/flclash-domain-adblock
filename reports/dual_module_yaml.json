@@ -1,0 +1,253 @@
+{
+  "core": {
+    "implementation": "concord",
+    "version": "0.1.0",
+    "build": "0.1.0"
+  },
+  "domain_sha256": "3dd8939ce14f8287ab7c0230f4cdf5b2d3e2b6d0311742ed9bcdf4c0011fc009",
+  "bili_sha256": "64f667b07089dfa291a760d23f79c5cd2a14710463dcdef3b6dc49dddf3de372",
+  "script_sha256": "ea36933c22d3546b21b2512fab68ac79860703b2dcee0161194be40b4577709e",
+  "script_url": "https://raw.githubusercontent.com/PhonetoFR/flclash-mitm-adblock/9f8e1e1a9ad11f1b7571418bfb95db9699f8288a/scripts/bili-video-ads.js",
+  "mitm_enabled": true,
+  "read": {
+    "FlClash-Domain-AdBlock.yaml": {
+      "rules": 4452,
+      "views": {},
+      "ignored": [],
+      "issues": {}
+    },
+    "FlClash-Bili-AdBlock.stoverride": {
+      "rules": 0,
+      "views": {
+        "body-rewrite": 4,
+        "hostname": 5,
+        "map-local": 4,
+        "script": 1,
+        "url-rewrite": 2
+      },
+      "ignored": [],
+      "issues": {}
+    }
+  },
+  "scenarios": {
+    "domain_first": {
+      "active": [
+        "FlClash-Bili-AdBlock.stoverride",
+        "FlClash-Domain-AdBlock.yaml"
+      ],
+      "ads": {
+        "domains": 84,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "allowed": {
+        "domains": 163,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "full_http_check": {
+        "checked": 9634,
+        "rejected": 6940,
+        "passed_to_origin": 2694
+      },
+      "https": {
+        "protocol": "h2",
+        "verified_proxy_ca": [
+          "grpc.biliapi.net",
+          "app.bilibili.com",
+          "api.bilibili.com",
+          "api.live.bilibili.com",
+          "line3-h5-mobile-api.biligame.com"
+        ],
+        "verified_origin_cert": [
+          "www.bilibili.com",
+          "raw.githubusercontent.com",
+          "accounts.google.com"
+        ],
+        "ad_hosts": [
+          "c.gdt.qq.com",
+          "hm.baidu.com",
+          "events.hotjar.io",
+          "ads-img-al.xhscdn.com"
+        ],
+        "ads_rejected_before_origin": true,
+        "splash_mock": true,
+        "feed_titles": [
+          "keep"
+        ],
+        "pause_empty_frame": true,
+        "related_ad_removed": true,
+        "explicit_port_splash_mock": false,
+        "explicit_port_feed_titles": [
+          "keep",
+          "ad"
+        ],
+        "explicit_port_pause_empty_frame": true,
+        "explicit_port_related_ad_removed": true,
+        "origin_requests": 14
+      }
+    },
+    "bili_first": {
+      "active": [
+        "FlClash-Bili-AdBlock.stoverride",
+        "FlClash-Domain-AdBlock.yaml"
+      ],
+      "ads": {
+        "domains": 84,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "allowed": {
+        "domains": 163,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "https": {
+        "protocol": "h2",
+        "verified_proxy_ca": [
+          "grpc.biliapi.net",
+          "app.bilibili.com",
+          "api.bilibili.com",
+          "api.live.bilibili.com",
+          "line3-h5-mobile-api.biligame.com"
+        ],
+        "verified_origin_cert": [
+          "www.bilibili.com",
+          "raw.githubusercontent.com",
+          "accounts.google.com"
+        ],
+        "ad_hosts": [
+          "c.gdt.qq.com",
+          "hm.baidu.com",
+          "events.hotjar.io",
+          "ads-img-al.xhscdn.com"
+        ],
+        "ads_rejected_before_origin": true,
+        "splash_mock": true,
+        "feed_titles": [
+          "keep"
+        ],
+        "pause_empty_frame": true,
+        "related_ad_removed": true,
+        "explicit_port_splash_mock": false,
+        "explicit_port_feed_titles": [
+          "keep",
+          "ad"
+        ],
+        "explicit_port_pause_empty_frame": true,
+        "explicit_port_related_ad_removed": true,
+        "origin_requests": 14
+      }
+    },
+    "domain_disabled": {
+      "active": [
+        "FlClash-Bili-AdBlock.stoverride"
+      ],
+      "ads": {
+        "domains": 84,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "allowed": {
+        "domains": 163,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "https": {
+        "protocol": "h2",
+        "verified_proxy_ca": [
+          "grpc.biliapi.net",
+          "app.bilibili.com",
+          "api.bilibili.com",
+          "api.live.bilibili.com",
+          "line3-h5-mobile-api.biligame.com"
+        ],
+        "verified_origin_cert": [
+          "www.bilibili.com",
+          "raw.githubusercontent.com",
+          "accounts.google.com"
+        ],
+        "ad_hosts": [
+          "c.gdt.qq.com",
+          "hm.baidu.com",
+          "events.hotjar.io",
+          "ads-img-al.xhscdn.com"
+        ],
+        "ads_rejected_before_origin": false,
+        "splash_mock": true,
+        "feed_titles": [
+          "keep"
+        ],
+        "pause_empty_frame": true,
+        "related_ad_removed": true,
+        "explicit_port_splash_mock": false,
+        "explicit_port_feed_titles": [
+          "keep",
+          "ad"
+        ],
+        "explicit_port_pause_empty_frame": true,
+        "explicit_port_related_ad_removed": true,
+        "origin_requests": 18
+      }
+    },
+    "bili_disabled": {
+      "active": [
+        "FlClash-Domain-AdBlock.yaml"
+      ],
+      "ads": {
+        "domains": 84,
+        "http": 502,
+        "connect_probe": "closed",
+        "origin_requests_per_domain": 0
+      },
+      "allowed": {
+        "domains": 163,
+        "http": 200,
+        "connect_probe": 200,
+        "origin_requests_per_domain": 2
+      },
+      "https": {
+        "protocol": "h2",
+        "verified_proxy_ca": [],
+        "verified_origin_cert": [
+          "grpc.biliapi.net",
+          "app.bilibili.com",
+          "api.bilibili.com",
+          "api.live.bilibili.com",
+          "line3-h5-mobile-api.biligame.com",
+          "www.bilibili.com",
+          "raw.githubusercontent.com",
+          "accounts.google.com"
+        ],
+        "ad_hosts": [
+          "c.gdt.qq.com",
+          "hm.baidu.com",
+          "events.hotjar.io",
+          "ads-img-al.xhscdn.com"
+        ],
+        "ads_rejected_before_origin": true,
+        "splash_mock": false,
+        "feed_titles": [
+          "keep",
+          "ad"
+        ],
+        "pause_empty_frame": false,
+        "related_ad_removed": false,
+        "explicit_port_splash_mock": false,
+        "explicit_port_feed_titles": [
+          "keep",
+          "ad"
+        ],
+        "explicit_port_pause_empty_frame": false,
+        "explicit_port_related_ad_removed": false,
+        "origin_requests": 17
+      }
+    }
+  }
+}

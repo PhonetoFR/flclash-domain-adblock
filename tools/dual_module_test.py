@@ -40,7 +40,7 @@ def free_port() -> int:
         return sock.getsockname()[1]
 
 
-def seed(home: Path, bili: Path, script: Path, domain: Path) -> None:
+def seed(home: Path, bili: Path, script: Path, domain: Path, *, name: str = builder.MODULE) -> None:
     """先校验独立仓库的文件，再按当前内核格式预置已经下载的脚本，不走公网。"""
     module, js = bili.read_bytes(), script.read_bytes()
     if builder.digest(module) != BILI_HASH or builder.digest(js) != SCRIPT_HASH:
@@ -48,7 +48,7 @@ def seed(home: Path, bili: Path, script: Path, domain: Path) -> None:
     mitm = home / "mitm"
     (mitm / "modules").mkdir(parents=True)
     (mitm / "modules" / BILI).write_bytes(module)
-    (mitm / "modules" / builder.MODULE).write_bytes(domain.read_bytes())
+    (mitm / "modules" / name).write_bytes(domain.read_bytes())
     managed = mitm / "resources" / "managed"
     managed.mkdir(parents=True)
     file = SCRIPT_HASH + ".js"
@@ -94,9 +94,9 @@ def check_active(core: Core, expected: set[str]) -> None:
             raise RuntimeError(f"通用模块带有额外资源或网络设置：{module}")
 
 
-def check_metadata(core: Core, home: Path) -> dict:
+def check_metadata(core: Core, home: Path, domain_name: str, rule_count: int) -> dict:
     result = {}
-    for name in (builder.MODULE, BILI):
+    for name in (domain_name, BILI):
         text = (home / "mitm" / "modules" / name).read_text(encoding="utf-8")
         parsed = core.call("mitm.readModule", {
             "text": text, "arguments": {}, "attachments": {}, "language": "zh-Hans",
@@ -110,8 +110,9 @@ def check_metadata(core: Core, home: Path) -> dict:
                 raise RuntimeError(f"B 站解密范围变化：{hosts}")
             if summary["rules"] or summary["views"].get("script") != 1:
                 raise RuntimeError(f"B 站规则或脚本异常：{summary}")
-        elif summary["views"] or summary["resources"] or summary["declaredScripts"]:
-            raise RuntimeError(f"通用模块包含解密或脚本规则：{summary}")
+        elif (summary["rules"] != rule_count or any(summary[k] for k in
+              ("views", "resources", "declaredScripts", "ruleSets", "asksConsent", "network"))):
+            raise RuntimeError(f"通用模块规则数量或功能异常：{summary}")
         result[name] = {"rules": summary["rules"], "views": summary["views"],
                         "ignored": summary["ignored"], "issues": summary["issues"]}
     return result
@@ -141,7 +142,7 @@ def https_checks(core: Core, home: Path, proxy: int, active: set[str], cfg: dict
         "node", str(program), str(proxy), str(upstream), str(home),
         json.dumps({"decrypt": DECRYPTED if BILI in active else [], "pass": PASSTHROUGH,
                     "hosts": DECRYPTED, "ads": AD_HOSTS, "repetitions": repetitions,
-                    "block": builder.MODULE in active and not baseline}),
+                    "block": bool(active - {BILI}) and not baseline}),
     ], capture_output=True, text=True, timeout=40 + repetitions // 3)
     if run.returncode:
         raise RuntimeError(f"HTTPS 测试失败：{run.stderr[:2000]}")
@@ -150,13 +151,23 @@ def https_checks(core: Core, home: Path, proxy: int, active: set[str], cfg: dict
 
 def run(binary: str, bili: Path, script: Path, domain: Path) -> dict:
     text = domain.read_text(encoding="utf-8")
-    rules = [r for r in text.splitlines() if r.startswith("DOMAIN")]
+    name = domain.name
+    if name == BILI:
+        raise ValueError("通用模块与 B 站模块不能同名")
+    if domain.suffix.lower() in {".yaml", ".yml"}:
+        # YAML 走真实模块入口，期望的路由表独立取自同版 sgmodule。
+        reference = (Path("modules") / builder.MODULE).read_text(encoding="utf-8")
+    else:
+        reference = text
+    rules = [r for r in reference.splitlines() if r.startswith("DOMAIN")]
+    if not rules:
+        raise ValueError("通用模块没有域名规则")
     cases = http.http_cases(rules, Path("sources"), builder.ALLOWLIST)
     hosts = set(http.BLOCKED + http.ALLOWED + DECRYPTED + PASSTHROUGH + AD_HOSTS)
     with tempfile.TemporaryDirectory(prefix="flclash-pair-") as tmp, \
             ThreadingHTTPServer((http.LOOPBACK, 0), http.Handler) as server:
         home = Path(tmp)
-        seed(home, bili, script, domain)
+        seed(home, bili, script, domain, name=name)
         local_origin_certificate(home)
         server.hits = []
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -166,12 +177,12 @@ def run(binary: str, bili: Path, script: Path, domain: Path) -> dict:
             (home / "proxy.pem").write_text(pem, encoding="ascii")
             result = {"core": core.hello["server"], "domain_sha256": builder.digest(text.encode()),
                       "bili_sha256": BILI_HASH, "script_sha256": SCRIPT_HASH, "script_url": SCRIPT_URL,
-                      "mitm_enabled": True, "read": check_metadata(core, home), "scenarios": {}}
-            order = (builder.MODULE, BILI)
+                      "mitm_enabled": True, "read": check_metadata(core, home, name, len(rules)), "scenarios": {}}
+            order = (name, BILI)
             proxy = free_port()
             for label, names, disabled in [
                 ("domain_first", order, None), ("bili_first", order[::-1], None),
-                ("domain_disabled", order, builder.MODULE), ("bili_disabled", order, BILI),
+                ("domain_disabled", order, name), ("bili_disabled", order, BILI),
             ]:
                 active = set(names) - {disabled}
                 full = label == "domain_first"
@@ -179,7 +190,7 @@ def run(binary: str, bili: Path, script: Path, domain: Path) -> dict:
                 (home / "config.yaml").write_bytes(builder.json_bytes(cfg))
                 apply(core)
                 check_active(core, active)
-                block = builder.MODULE in active
+                block = name in active
                 verify_routing_rules(core, rules if block else [])
                 report = {
                     "active": sorted(active),

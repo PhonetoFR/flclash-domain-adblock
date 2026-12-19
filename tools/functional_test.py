@@ -185,22 +185,38 @@ def apply_config(core: Core, home: Path, config: dict, fragment: str, expected: 
     verify_routing_rules(core, expected)
 
 
-def verify_profile(core: Core, home: Path, profile: Path, fragment: str, rules: list[str]) -> dict:
+def verify_profile(core: Core, home: Path, profile: Path, fragment: str, rules: list[str],
+                   server: ThreadingHTTPServer, cases: dict[str, int]) -> dict:
     data = profile.read_bytes()
-    if data != (builder.PROFILE_HEADER + fragment + builder.PROFILE_FOOTER).encode():
+    if data != (builder.PROFILE_HEADER + fragment).encode():
         raise ValueError("完整直连配置与模块或模板不一致")
     file = home / "config.yaml"
     file.write_bytes(data)
     params = {"profile": {"path": str(file)}}
     validation = core.call("config.validate", params)
     inspected = core.call("profile.inspect", params)
-    if (validation["issues"] or inspected["rules"] != len(rules) + 1 or inspected["proxies"]
-            or inspected["matchRules"] != ["MATCH,DIRECT"] or core.call("config.apply", {})["warnings"]):
+    if (validation["issues"] or inspected["rules"] != len(rules) or inspected["proxies"]
+            or inspected["matchRules"] or core.call("config.apply", {})["warnings"]
+            or core.call("config.general", {})["mode"] != "rule"):
         raise RuntimeError("完整直连配置校验失败")
-    verify_routing_rules(core, rules)
+    verify_routing_rules(core, rules, expect_match=False)
+    # 只增加回环端口和主机映射，不能用测试宿主的 MATCH 掩盖独立配置的默认行为。
+    with socket.socket() as sock:
+        sock.bind((LOOPBACK, 0))
+        proxy = sock.getsockname()[1]
+    hosts = dict.fromkeys(cases.keys() | set(BLOCKED + ALLOWED), LOOPBACK)
+    fixture = f"mixed-port: {proxy}\nallow-lan: false\nhosts: {json.dumps(hosts)}\n"
+    file.write_bytes(fixture.encode() + data)
+    if core.call("config.apply", {})["warnings"]:
+        raise RuntimeError("独立配置回环测试加载失败")
+    core.call("engine.start", {})
+    verify_routing_rules(core, rules, expect_match=False)
     return {"sha256": builder.digest(data), "issues": validation["issues"],
             "inspected_rules": inspected["rules"], "proxies": inspected["proxies"],
-            "match": inspected["matchRules"]}
+            "match": inspected["matchRules"],
+            "ad_domains": verify_group(proxy, server, BLOCKED, True),
+            "normal_domains": verify_group(proxy, server, ALLOWED, False),
+            "full_http_check": verify_http_cases(proxy, server, cases)}
 
 
 def loaded_provider(core: Core, fmt: str, expected: int) -> dict:
@@ -358,7 +374,7 @@ def main() -> None:
         try:
             home = Path(tmp)
             if args.profile_file:
-                profile = verify_profile(core, home, args.profile_file, fragment, rules)
+                profile = verify_profile(core, home, args.profile_file, fragment, rules, server, cases)
             report = {
                 "module": args.module.name,
                 "module_sha256": builder.digest(text.encode()),

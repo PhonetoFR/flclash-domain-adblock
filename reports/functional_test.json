@@ -358,13 +358,28 @@
     }
   },
   "direct_profile": {
-    "sha256": "859e4283ec159f7f0c61d65522de954fb3bfb5facddd988f6d1f84af2cd47ed2",
+    "sha256": "3dd8939ce14f8287ab7c0230f4cdf5b2d3e2b6d0311742ed9bcdf4c0011fc009",
     "issues": [],
-    "inspected_rules": 4453,
+    "inspected_rules": 4452,
     "proxies": 0,
-    "match": [
-      "MATCH,DIRECT"
-    ]
+    "match": [],
+    "ad_domains": {
+      "domains": 84,
+      "http": 502,
+      "connect_probe": "closed",
+      "origin_requests_per_domain": 0
+    },
+    "normal_domains": {
+      "domains": 163,
+      "http": 200,
+      "connect_probe": 200,
+      "origin_requests_per_domain": 2
+    },
+    "full_http_check": {
+      "checked": 9634,
+      "rejected": 6940,
+      "passed_to_origin": 2694
+    }
   },
   "provider": {
     "text": {
