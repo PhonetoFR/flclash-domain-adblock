@@ -17,8 +17,9 @@
 | --- | --- |
 | 内核直接接收 `mitm.modules` 中的 `.sgmodule` | `mitm.readModule` 识别为 Surge；2,667 条规则全部解析并生效。忽略项、拒收项、脚本、远程资源、警告均为 0。 |
 | 普通配置 `rules`，完全不传 `mitm.modules` | 读入导出的 YAML 列表。内核实际路由表与模块的类型、域名、策略及顺序逐条相同，原配置的 `MATCH` 仍在最后。 |
+| [可从链接导入的完整直连配置](../profiles/FlClash-Domain-AdBlock.yaml) | 通过 FlClash 的内核配置校验 (`config.validate`)，规则列表和 `MATCH,DIRECT` 均加载成功。加上本地测试监听和回环映射后通过 HTTP、CONNECT 及全量 HTTP 探针。 |
 
-原始结果：[内核检查](../reports/core_check.json)、[解析明细](../reports/core_readmodule.json)。FlClash v0.9.6 的[客户端实现](https://github.com/concord-net/FlClash/blob/v0.9.6/lib/common/task.dart)在关闭 HTTPS 解密时不下发 `mitm.modules`。因此在客户端保持解密关闭时，应按 [README](../README.md#下载与使用) 使用普通配置入口。
+原始结果：[内核检查](../reports/core_check.json)、[解析明细](../reports/core_readmodule.json)。FlClash v0.9.6 的[客户端实现](https://github.com/concord-net/FlClash/blob/v0.9.6/lib/common/task.dart)在关闭 HTTPS 解密时不下发 `mitm.modules`。因此在客户端保持解密关闭时，应按 [README](../README.md) 使用普通配置入口。
 
 ## 3. 本地请求结果
 
@@ -45,7 +46,7 @@
 仓库根目录执行。前 3 步只需 Python 3.10+ 标准库。最后 2 步可加 `--core /path/to/FlClashCore` 指定本机内核。
 
 ```sh
-python3 tools/build_module.py --rules-out rules/FlClash-Domain-AdBlock.yaml
+python3 tools/build_module.py --rules-out rules/FlClash-Domain-AdBlock.yaml --profile-out profiles/FlClash-Domain-AdBlock.yaml
 python3 tools/validate_module.py
 python3 tools/test_domain_module.py
 python3 tools/core_check.py

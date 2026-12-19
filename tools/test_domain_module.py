@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "modules" / builder.MODULE
 MANIFEST = ROOT / "reports" / "rules_manifest.csv"
 PROFILE_RULES = ROOT / "rules" / "FlClash-Domain-AdBlock.yaml"
+DIRECT_PROFILE = ROOT / "profiles" / "FlClash-Domain-AdBlock.yaml"
 SOURCES = ROOT / "sources"
 
 
@@ -120,10 +121,13 @@ class ArtifactTests(unittest.TestCase):
             for name in ("domains.csv", "lock.json"):
                 (snapshot / name).write_bytes((SOURCES / "snapshot" / name).read_bytes())
             yaml = root / "rules.yaml"
-            builder.build(root / "sources", root / "modules", root / "reports", rules_out=yaml)
+            profile = root / "profile.yaml"
+            builder.build(root / "sources", root / "modules", root / "reports", rules_out=yaml, profile_out=profile)
             for path in (MODULE, MANIFEST, ROOT / "reports" / "build_report.json"):
                 self.assertEqual((root / path.relative_to(ROOT)).read_bytes(), path.read_bytes())
             self.assertEqual(yaml.read_bytes(), PROFILE_RULES.read_bytes())
+            self.assertEqual(profile.read_bytes(), DIRECT_PROFILE.read_bytes())
+            self.assertEqual(profile.read_text(encoding="utf-8").splitlines()[-1], "  - MATCH,DIRECT")
             expected = [f"  - {s}" for s in MODULE.read_text(encoding="utf-8").splitlines()
                         if s.startswith("DOMAIN")]
             self.assertEqual(yaml.read_text(encoding="utf-8").splitlines(), expected)
@@ -160,10 +164,11 @@ class ArtifactTests(unittest.TestCase):
             profile = root / "config.yaml"
             original = b"rules:\n  - MATCH,DIRECT\n"
             profile.write_bytes(original)
-            with self.assertRaises(ValueError):
-                builder.build(SOURCES, root / "modules", root / "reports", rules_out=profile)
-            self.assertEqual(profile.read_bytes(), original)
-            self.assertFalse((root / "modules").exists())
+            for flag in ("rules_out", "profile_out"):
+                with self.subTest(flag=flag), self.assertRaises(ValueError):
+                    builder.build(SOURCES, root / "modules", root / "reports", **{flag: profile})
+                self.assertEqual(profile.read_bytes(), original)
+                self.assertFalse((root / "modules").exists())
 
     def test_local_allowlist_preserves_original_routing(self):
         with TemporaryDirectory() as tmp:

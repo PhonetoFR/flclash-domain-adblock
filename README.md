@@ -2,7 +2,17 @@
 
 为 FlClash 提供域名级广告与追踪拦截。**保持 HTTPS 解密关闭，无需安装证书。** 规则命中时拒绝连接，未命中时沿用原配置的分流。
 
-## 下载与使用
+## 链接导入：直连版
+
+在 FlClash 打开「配置 → ＋ → 链接」，粘贴以下地址。导入后选中这个配置，使用**规则模式**，保持 HTTPS 解密关闭。
+
+```text
+https://raw.githubusercontent.com/PhonetoFR/flclash-domain-adblock/main/profiles/FlClash-Domain-AdBlock.yaml
+```
+
+这是完整配置，可从 URL 直接导入。**它不包含代理节点，未被拦截的流量会直连。** 要同时使用现有代理订阅，请用下面的规则列表；要切回原分流，重新选中原配置即可。
+
+## 保留现有代理与分流
 
 **[下载 YAML 规则](https://raw.githubusercontent.com/PhonetoFR/flclash-domain-adblock/main/rules/FlClash-Domain-AdBlock.yaml)** · [在 GitHub 查看规则](rules/FlClash-Domain-AdBlock.yaml)
 
@@ -25,7 +35,9 @@ Linux 上使用 FlClash v0.9.6 自带的 Concord 内核、保持解密关闭，�
 在仓库根目录使用 Python 3.10+，无需下载原始过滤器或安装第三方依赖：
 
 ```sh
-python3 tools/build_module.py --rules-out rules/FlClash-Domain-AdBlock.yaml
+python3 tools/build_module.py \
+  --rules-out rules/FlClash-Domain-AdBlock.yaml \
+  --profile-out profiles/FlClash-Domain-AdBlock.yaml
 python3 tools/validate_module.py
 python3 tools/test_domain_module.py
 ```

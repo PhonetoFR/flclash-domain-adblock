@@ -154,6 +154,15 @@ HEADER = """#!name=FlClash 通用广告拦截（仅域名）
 [Rule]
 """
 
+PROFILE_HEADER = """# FlClash 通用域名广告拦截（直连版，无代理节点）
+mode: rule
+proxies: []
+mitm:
+  enable: false
+rules:
+"""
+PROFILE_FOOTER = "  - MATCH,DIRECT\n"
+
 
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -271,7 +280,8 @@ def profile_rules(rules) -> str:
 def build(
     sources: Path, out_dir: Path, reports: Path, *,
     refresh_snapshot: bool = False, verify_sources: bool = False,
-    rules_out: Path | None = None, allowlist: Path = ALLOWLIST,
+    rules_out: Path | None = None, profile_out: Path | None = None,
+    allowlist: Path = ALLOWLIST,
 ) -> dict:
     snapshot = sources / "snapshot"
     if refresh_snapshot:
@@ -288,10 +298,20 @@ def build(
     rules, narrowed, dropped = select_rules(ag, pgl | adw, exceptions | allowed)
     if not rules:
         raise ValueError("没有可输出的域名规则，拒绝覆盖产物")
-    if rules_out is not None and rules_out.exists():
-        previous = rules_out.read_text(encoding="utf-8").splitlines()
-        if any(not re.fullmatch(r"  - DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,REJECT", line) for line in previous):
-            raise ValueError("--rules-out 只导出列表，拒绝覆盖已有配置或其他文件")
+    if rules_out is not None and profile_out is not None and rules_out.resolve() == profile_out.resolve():
+        raise ValueError("列表和完整配置不能导出到同一个文件")
+    exports = []
+    for path, header, footer in ((rules_out, "", ""), (profile_out, PROFILE_HEADER, PROFILE_FOOTER)):
+        if path is None:
+            continue
+        if path.exists():
+            previous = path.read_text(encoding="utf-8")
+            if not previous.startswith(header) or not previous.endswith(footer):
+                raise ValueError(f"拒绝覆盖已有配置或其他文件：{path}")
+            rule_lines = previous.removeprefix(header).removesuffix(footer).splitlines()
+            if any(not re.fullmatch(r"  - DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,REJECT", line) for line in rule_lines):
+                raise ValueError(f"拒绝覆盖已有配置或其他文件：{path}")
+        exports.append((path, (header + profile_rules(rules.values()) + footer).encode()))
     text = HEADER.replace("__COUNT__", str(len(rules))) + "\n".join(rules.values()) + "\n"
     module = text.encode("utf-8")
     manifest = io.StringIO()
@@ -326,9 +346,9 @@ def build(
     (out_dir / MODULE).write_bytes(module)
     (reports / "rules_manifest.csv").write_bytes(manifest.getvalue().encode())
     (reports / "build_report.json").write_bytes(json_bytes(stats))
-    if rules_out is not None:
-        rules_out.parent.mkdir(parents=True, exist_ok=True)
-        rules_out.write_bytes(profile_rules(rules.values()).encode())
+    for path, content in exports:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
     return stats
 
 
@@ -339,6 +359,7 @@ def main() -> None:
     ap.add_argument("--reports", type=Path, default=Path("reports"))
     ap.add_argument("--allowlist", type=Path, default=ALLOWLIST)
     ap.add_argument("--rules-out", type=Path, help="额外导出普通配置的 YAML 规则列表，不含 rules: 键")
+    ap.add_argument("--profile-out", type=Path, help="额外导出可导入的完整 YAML 配置，未命中时直连")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--verify-sources", action="store_true", help="用本地三份原文复核快照和 SHA-256")
     mode.add_argument("--refresh-snapshot", action="store_true", help="显式从本地三份原文更新快照")
@@ -346,7 +367,8 @@ def main() -> None:
     try:
         stats = build(
             args.sources, args.out, args.reports, refresh_snapshot=args.refresh_snapshot,
-            verify_sources=args.verify_sources, rules_out=args.rules_out, allowlist=args.allowlist,
+            verify_sources=args.verify_sources, rules_out=args.rules_out,
+            profile_out=args.profile_out, allowlist=args.allowlist,
         )
     except (OSError, ValueError, KeyError) as exc:
         ap.error(str(exc))

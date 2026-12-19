@@ -21,7 +21,7 @@
 2. 核实三个来源的版本和内容，执行：
 
    ```sh
-   python3 tools/build_module.py --refresh-snapshot --rules-out rules/FlClash-Domain-AdBlock.yaml
+   python3 tools/build_module.py --refresh-snapshot --rules-out rules/FlClash-Domain-AdBlock.yaml --profile-out profiles/FlClash-Domain-AdBlock.yaml
    ```
 
 3. 检查快照、规则和报告的差异，记录获取日期，并按[验证报告](../docs/verification_report.md)重新验证。
